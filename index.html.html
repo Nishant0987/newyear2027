@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy New Year, Prajanya</title>
+<meta name="claude:search" content="An animated New Year 2027 greeting card for Prajanya. Tap to open the wish and launch heart-shaped fireworks over a night sky with floating hearts.">
+<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sky:#24103f;--deep:#12082a;--rose:#ff6f9c;--gold:#ffd27a;--ink:#fff3f7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}
+html{height:100%}
+body{min-height:100%;-webkit-tap-highlight-color:transparent}
+.wa{display:inline-block;margin-top:16px;padding:14px 30px;border-radius:99px;background:#25d366;color:#062b14;font-weight:700;text-decoration:none}
+.wa:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+body{background:linear-gradient(var(--deep),var(--sky) 65%,#5b1e55) fixed;color:var(--ink);font:1.05rem/1.7 Nunito,system-ui,sans-serif;display:grid;place-items:center;text-align:center;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;padding:24px;max-width:32rem}
+h1{font:400 clamp(2.6rem,11vw,4.4rem)/1.15 "Yeseva One",Georgia,serif;text-shadow:0 0 28px #ff6f9c88}
+.year{font:400 clamp(4rem,22vw,8rem)/1.1 "Yeseva One",Georgia,serif;color:var(--gold)}
+button{font:700 1.05rem Nunito,system-ui,sans-serif;background:var(--rose);color:#2a0820;border:0;border-radius:99px;padding:14px 30px;margin-top:20px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+#wish{margin-top:16px}
+#wish p{margin-bottom:12px}
+[hidden]{display:none}
+.beat{display:inline-block;font-size:3.5rem;color:var(--rose);animation:beat 1.3s infinite}
+@keyframes beat{15%,45%{transform:scale(1.25)}30%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.beat{animation:none}canvas{display:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<main>
+  <div class="beat" aria-hidden="true">♥</div>
+  <h1>Happy New Year, Prajanya</h1>
+  <div class="year">2027</div>
+  <button id="btn">Open your wish</button>
+  <div id="wish" hidden aria-live="polite">
+    <p>Dear Prajanya, ❤️</p>
+    <p>May this new year fill your life with endless happiness, beautiful surprises, warm hugs and countless reasons to smile.</p>
+    <p>May your dreams come true, your heart always stay happy, and every day remind you how special and loved you are.</p>
+    <p>Wishing you 365 days of love, laughter, good health and beautiful memories.</p>
+    <p>Sending you lots of hugs, kisses and more love than words can ever express. ❤️</p>
+    <p>With all my love,<br>My Chocopie 🥰🍫❤️</p>
+  </div>
+</main>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),btn=document.getElementById('btn');
+let W,H,parts=[];
+function size(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',size);size();
+const cols=['#ff6f9c','#ffd27a','#ff9ecb','#c59bff','#fff3f7'];
+const pick=()=>cols[Math.random()*cols.length|0];
+const floats=Array.from({length:28},()=>({x:Math.random(),y:Math.random(),s:8+Math.random()*16,v:.0004+Math.random()*.001,c:pick()}));
+function heart(px,py,s,col,a){x.globalAlpha=a;x.fillStyle=col;x.font=s+'px serif';x.fillText('♥',px,py)}
+function burst(px,py){
+  const col=pick();
+  for(let i=0;i<40;i++){const t=i/40*6.283;
+    parts.push({x:px,y:py,vx:16*Math.sin(t)**3*.22,vy:-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))*.22,a:1,c:col})}
+}
+function frame(){
+  x.clearRect(0,0,W,H);
+  floats.forEach(f=>{f.y-=f.v;if(f.y<-.05){f.y=1.05;f.x=Math.random()}heart(f.x*W+Math.sin(f.y*14)*14,f.y*H,f.s,f.c,.5)});
+  parts=parts.filter(p=>p.a>0);
+  parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vx*=.97;p.vy=p.vy*.97+.03;p.a-=.011;heart(p.x,p.y,13,p.c,Math.max(p.a,0))});
+  requestAnimationFrame(frame);
+}
+frame();
+function show(n){for(let i=0;i<n;i++)setTimeout(()=>burst(W*(.15+Math.random()*.7),H*(.12+Math.random()*.45)),i*350)}
+btn.onclick=()=>{document.getElementById('wish').hidden=false;btn.textContent='More fireworks';show(6)};
+addEventListener('pointerdown',e=>{if(!e.target.closest('button,a'))burst(e.clientX,e.clientY)});
+show(2);
+</script>
+</body>
+</html>
